@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MONO — پروپوزال محتوا</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Vazirmatn:wght@200;300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════ */
+:root {
+  --bg:            #050508;
+  --fg:            #f2f2f5;
+  --muted:         rgba(242,242,245,0.5);
+  --muted2:        rgba(242,242,245,0.35);
+  --border:        rgba(242,242,245,0.1);
+  --border-strong: rgba(242,242,245,0.22);
+  --glass-bg:      rgba(18,18,28,0.72);
+  --glass-border:  rgba(242,242,245,0.14);
+  --grid:          rgba(242,242,245,0.04);
+  --grid-strong:   rgba(242,242,245,0.07);
+  --num-ghost:     rgba(242,242,245,0.04);
+  --plan-rec-bg:   rgba(242,242,245,0.08);
+  --section-label: rgba(242,242,245,0.38);
+  --nav-bg:        rgba(5,5,8,0.85);
+}
+html.light {
+  --bg:            #f0f0f4;
+  --fg:            #0d0d14;
+  --muted:         rgba(13,13,20,0.55);
+  --muted2:        rgba(13,13,20,0.38);
+  --border:        rgba(13,13,20,0.1);
+  --border-strong: rgba(13,13,20,0.22);
+  --glass-bg:      rgba(240,240,246,0.78);
+  --glass-border:  rgba(13,13,20,0.13);
+  --grid:          rgba(13,13,20,0.04);
+  --grid-strong:   rgba(13,13,20,0.07);
+  --num-ghost:     rgba(13,13,20,0.04);
+  --plan-rec-bg:   rgba(13,13,20,0.06);
+  --section-label: rgba(13,13,20,0.4);
+  --nav-bg:        rgba(240,240,244,0.88);
+}
+
+/* ═══════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg);
+  color:var(--fg);
+  font-family:'Vazirmatn',sans-serif;
+  font-weight:300;
+  line-height:1.75;
+  overflow-x:hidden;
+  transition:background .55s ease,color .55s ease;
+  cursor:crosshair;
+}
+
+/* ═══════════════════════════════════════
+   GALAXY CANVAS
+═══════════════════════════════════════ */
+#galaxy{
+  position:fixed;
+  inset:0;
+  z-index:0;
+  pointer-events:none;
+}
+
+/* ═══════════════════════════════════════
+   BLUEPRINT GRID OVERLAY
+═══════════════════════════════════════ */
+.grid-overlay{
+  position:fixed;
+  inset:0;
+  z-index:1;
+  pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid-strong) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid-strong) 1px,transparent 1px),
+    linear-gradient(var(--grid) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:100px 100px,100px 100px,20px 20px,20px 20px;
+}
+
+/* ═══════════════════════════════════════
+   CURSOR GLOW
+═══════════════════════════════════════ */
+.cursor-glow{
+  position:fixed;
+  width:500px;height:500px;
+  border-radius:50%;
+  pointer-events:none;
+  z-index:2;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle,rgba(180,180,255,0.055) 0%,transparent 68%);
+  transition:opacity .3s;
+}
+html.light .cursor-glow{
+  background:radial-gradient(circle,rgba(0,0,60,0.04) 0%,transparent 68%);
+}
+
+/* ═══════════════════════════════════════
+   CONTENT LAYER
+═══════════════════════════════════════ */
+.site{position:relative;z-index:10;}
+
+/* ═══════════════════════════════════════
+   NAV
+═══════════════════════════════════════ */
+nav{
+  position:fixed;top:0;left:0;right:0;
+  z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:1rem 2.5rem;
+  background:var(--nav-bg);
+  backdrop-filter:blur(24px);
+  border-bottom:1px solid var(--border);
+  transition:background .55s,border-color .55s,transform .3s;
+}
+.nav-logo{
+  font-family:'Space Mono',monospace;
+  font-size:1.25rem;font-weight:700;
+  letter-spacing:.35em;color:var(--fg);
+  text-decoration:none;transition:color .55s;
+}
+.nav-right{display:flex;align-items:center;gap:1.8rem;}
+.nav-tag{
+  font-family:'Space Mono',monospace;
+  font-size:.6rem;color:var(--muted2);
+  letter-spacing:.12em;text-transform:uppercase;
+}
+/* toggle */
+.toggle-btn{
+  width:54px;height:28px;border-radius:14px;
+  border:1px solid var(--border-strong);
+  background:var(--glass-bg);
+  cursor:pointer;outline:none;
+  display:flex;align-items:center;padding:4px;
+  transition:all .4s;
+}
+.toggle-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:var(--fg);
+  display:flex;align-items:center;justify-content:center;
+  font-size:9px;transition:all .4s cubic-bezier(.34,1.56,.64,1);
+  position:relative;left:0;
+}
+html.light .toggle-thumb{left:24px;}
+
+/* ═══════════════════════════════════════
+   GLASS CARD MIXIN
+═══════════════════════════════════════ */
+.glass{
+  background:var(--glass-bg);
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+}
+
+/* ═══════════════════════════════════════
+   HERO
+═══════════════════════════════════════ */
+.hero{
+  min-height:100vh;
+  display:flex;flex-direction:column;justify-content:flex-end;
+  padding:8rem 2.5rem 4rem;
+  position:relative;overflow:hidden;
+}
+.scan-line{
+  position:absolute;top:0;left:0;right:0;height:1.5px;
+  background:linear-gradient(90deg,transparent,rgba(200,200,255,.2),transparent);
+  animation:scan 5s linear infinite;pointer-events:none;
+}
+@keyframes scan{from{top:0%}to{top:100%}}
+
+.hero-eyebrow{
+  font-family:'Space Mono',monospace;
+  font-size:.6rem;letter-spacing:.22em;
+  color:var(--muted2);text-transform:uppercase;
+  margin-bottom:1.6rem;
+  opacity:0;animation:fadeUp .8s .15s forwards;
+}
+.hero-title{
+  font-size:clamp(2.6rem,7vw,6rem);
+  font-weight:800;line-height:1.08;
+  letter-spacing:-.025em;
+  margin-bottom:2rem;
+  opacity:0;animation:fadeUp .9s .3s forwards;
+}
+.hero-title .en{
+  font-family:'Space Grotesk',sans-serif;
+  display:block;font-size:clamp(1rem,2.5vw,1.8rem);
+  font-weight:300;letter-spacing:.18em;
+  color:var(--muted2);margin-bottom:.5rem;
+}
+.hero-sub{
+  max-width:540px;font-size:1rem;
+  color:var(--muted);line-height:1.9;
+  margin-bottom:3rem;
+  opacity:0;animation:fadeUp .9s .5s forwards;
+}
+.hero-metrics{
+  display:flex;gap:2.5rem;flex-wrap:wrap;
+  border-top:1px solid var(--border);padding-top:2rem;
+  opacity:0;animation:fadeUp .9s .7s forwards;
+}
+.m-item{flex:0 0 auto;}
+.m-num{
+  font-family:'Space Mono',monospace;
+  font-size:2rem;font-weight:700;
+  color:var(--fg);line-height:1;display:block;
+}
+.m-desc{font-size:.72rem;color:var(--muted2);margin-top:.25rem;display:block;}
+
+/* bg ghost text */
+.bg-ghost{
+  position:absolute;bottom:-3rem;left:1rem;
+  font-family:'Space Mono',monospace;
+  font-size:clamp(10rem,28vw,22rem);
+  font-weight:700;color:var(--num-ghost);
+  line-height:1;pointer-events:none;user-select:none;
+  transition:color .55s;
+}
+
+/* ═══════════════════════════════════════
+   SECTION WRAPPER
+═══════════════════════════════════════ */
+.sec{
+  padding:5rem 2.5rem;
+  position:relative;
+}
+.sec-divider{
+  height:1px;background:var(--border);
+  margin:0 2.5rem;position:relative;z-index:10;
+}
+/* cross marks */
+.cross-mark{
+  position:absolute;width:14px;height:14px;opacity:.25;
+  pointer-events:none;
+}
+.cross-mark::before,.cross-mark::after{
+  content:'';position:absolute;background:var(--fg);
+}
+.cross-mark::before{width:1px;height:14px;top:0;left:6px;}
+.cross-mark::after{width:14px;height:1px;top:6px;left:0;}
+
+/* eyebrow */
+.eyebrow{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;letter-spacing:.22em;
+  color:var(--section-label);text-transform:uppercase;
+  display:flex;align-items:center;gap:.9rem;
+  margin-bottom:2.2rem;
+}
+.eyebrow::before{
+  content:'';display:block;width:28px;height:1px;background:var(--section-label);
+}
+/* section title */
+.sec-title{
+  font-size:clamp(1.7rem,4vw,2.8rem);
+  font-weight:700;line-height:1.18;
+  letter-spacing:-.02em;margin-bottom:1.2rem;
+}
+.sec-lead{
+  max-width:580px;font-size:.95rem;
+  color:var(--muted);line-height:1.9;margin-bottom:3rem;
+}
+
+/* ═══════════════════════════════════════
+   SCROLL REVEAL
+═══════════════════════════════════════ */
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease;}
+.reveal.in{opacity:1;transform:none;}
+.reveal-r{opacity:0;transform:translateX(28px);transition:opacity .65s ease,transform .65s ease;}
+.reveal-r.in{opacity:1;transform:none;}
+
+/* ═══════════════════════════════════════
+   DIAGNOSIS SECTION
+═══════════════════════════════════════ */
+/* VIEW FLOW */
+.flow-row{
+  display:flex;align-items:stretch;
+  gap:0;margin-bottom:3rem;
+  flex-wrap:wrap;
+}
+.flow-node{
+  flex:1;min-width:100px;
+  padding:1.4rem 1rem;text-align:center;
+  border:1px solid var(--glass-border);
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px);
+  transition:background .3s;
+  position:relative;
+}
+.flow-node:not(:last-child){border-left:none;}
+html[dir="rtl"] .flow-node:not(:last-child){border-left:1px solid var(--glass-border);border-right:none;}
+html[dir="rtl"] .flow-node:not(:first-child){border-right:none;}
+.flow-node:hover{background:rgba(242,242,255,.08);}
+.flow-node.peak{border-color:rgba(220,220,255,.4);}
+.fn-val{
+  font-family:'Space Mono',monospace;
+  font-size:1.5rem;font-weight:700;
+  color:var(--fg);display:block;margin-bottom:.3rem;line-height:1;
+}
+.flow-node.peak .fn-val{font-size:2rem;}
+.flow-node.low{opacity:.55;}
+.fn-lbl{font-size:.7rem;color:var(--muted2);line-height:1.5;}
+.flow-arrow{
+  display:flex;align-items:center;padding:0 .4rem;
+  font-family:'Space Mono',monospace;
+  font-size:1rem;color:var(--muted2);flex-shrink:0;
+}
+
+/* diagnosis cards grid */
+.diag-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+}
+.diag-card{
+  padding:2rem 1.8rem;
+  background:var(--glass-bg);
+  backdrop-filter:blur(18px);
+  position:relative;overflow:hidden;
+  transition:background .3s;
+}
+.diag-card:hover{background:rgba(242,242,255,.07);}
+.diag-card::after{
+  content:'';position:absolute;bottom:0;right:0;left:0;
+  height:1.5px;background:var(--fg);
+  transform:scaleX(0);transform-origin:right;
+  transition:transform .5s ease;
+}
+html[dir="rtl"] .diag-card::after{transform-origin:right;}
+.diag-card:hover::after{transform:scaleX(1);}
+.dc-num{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;letter-spacing:.15em;
+  color:var(--muted2);display:block;margin-bottom:.9rem;
+}
+.dc-title{
+  font-size:1rem;font-weight:600;
+  color:var(--fg);margin-bottom:.6rem;
+}
+.dc-body{
+  font-size:.85rem;color:var(--muted);line-height:1.85;
+}
+.dc-body strong{color:var(--fg);font-weight:500;}
+
+/* ═══════════════════════════════════════
+   TIMELINE
+═══════════════════════════════════════ */
+.timeline{
+  position:relative;
+  padding-right:2.5rem;
+  margin-top:3rem;
+}
+.timeline::before{
+  content:'';position:absolute;
+  top:0;bottom:0;right:0;
+  width:1px;background:var(--border-strong);
+}
+.tl-item{
+  display:grid;
+  grid-template-columns:5rem 1fr;
+  gap:0 2rem;
+  margin-bottom:2.5rem;
+  position:relative;
+  opacity:0;transform:translateX(20px);
+  transition:opacity .6s,transform .6s;
+}
+.tl-item.in{opacity:1;transform:none;}
+.tl-dot{
+  position:absolute;right:-5px;top:6px;
+  width:9px;height:9px;border-radius:50%;
+  border:1px solid var(--fg);background:var(--bg);
+  transition:background .3s;
+}
+.tl-item:hover .tl-dot{background:var(--fg);}
+.tl-date{
+  font-family:'Space Mono',monospace;
+  font-size:.6rem;color:var(--muted2);
+  letter-spacing:.05em;padding-top:4px;
+  text-align:left;line-height:1.5;
+  order:1;
+}
+.tl-content{order:2;}
+.tl-title{font-size:.95rem;font-weight:600;margin-bottom:.4rem;}
+.tl-body{font-size:.82rem;color:var(--muted);line-height:1.8;}
+
+/* ═══════════════════════════════════════
+   PLANS SECTION
+═══════════════════════════════════════ */
+.plans-section-title-wrap{
+  margin-bottom:3rem;
+}
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1rem;
+  margin-bottom:1.2rem;
+}
+.plan-card{
+  background:var(--glass-bg);
+  backdrop-filter:blur(22px);
+  -webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--glass-border);
+  border-radius:16px;
+  padding:2rem 1.6rem;
+  position:relative;
+  overflow:hidden;
+  transition:border-color .3s,transform .3s;
+  display:flex;flex-direction:column;
+}
+.plan-card:hover{
+  border-color:var(--border-strong);
+  transform:translateY(-4px);
+}
+.plan-card.featured{
+  border-color:rgba(200,200,255,.35);
+  background:rgba(200,200,255,.06);
+}
+.plan-rec-badge{
+  position:absolute;top:0;left:0;right:0;
+  text-align:center;
+  font-family:'Space Mono',monospace;
+  font-size:.52rem;letter-spacing:.18em;
+  background:rgba(200,200,255,.18);
+  color:var(--fg);padding:.3rem;
+  border-bottom:1px solid rgba(200,200,255,.2);
+}
+.plan-num{
+  font-family:'Space Mono',monospace;
+  font-size:2.5rem;font-weight:700;
+  color:var(--num-ghost);line-height:1;
+  margin-bottom:.4rem;margin-top:1.5rem;
+  transition:color .55s;
+}
+.plan-card.featured .plan-num{color:rgba(200,200,255,.15);}
+.plan-name{
+  font-size:1.1rem;font-weight:700;
+  color:var(--fg);margin-bottom:.5rem;
+}
+.plan-sub{
+  font-size:.82rem;color:var(--muted);
+  line-height:1.8;margin-bottom:1.4rem;
+  flex:1;
+}
+.plan-list{list-style:none;margin-bottom:1.6rem;}
+.plan-list li{
+  font-size:.8rem;color:var(--muted);
+  padding:.48rem 0;
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:flex-start;gap:.6rem;line-height:1.6;
+}
+.plan-list li::before{
+  content:'→';
+  font-family:'Space Mono',monospace;
+  color:var(--fg);flex-shrink:0;font-size:.72rem;margin-top:2px;
+}
+.plan-price{
+  font-family:'Space Mono',monospace;
+  font-size:.68rem;color:var(--muted2);
+  padding-top:1rem;border-top:1px solid var(--border-strong);
+  letter-spacing:.04em;margin-top:auto;
+}
+.plan-price strong{color:var(--fg);}
+
+/* plan 3 note */
+.plan-note{
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:1.2rem 1.6rem;
+  display:flex;align-items:flex-start;gap:1rem;
+}
+.plan-note-label{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;letter-spacing:.14em;
+  color:var(--muted2);white-space:nowrap;padding-top:2px;
+}
+.plan-note-body{
+  font-size:.82rem;color:var(--muted);line-height:1.75;
+}
+
+/* ═══════════════════════════════════════
+   SERVICES GRID
+═══════════════════════════════════════ */
+.svc-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:1px;
+  background:var(--border);
+  border:1px solid var(--border);
+  border-radius:16px;
+  overflow:hidden;
+  margin-top:3rem;
+}
+.svc-item{
+  background:var(--glass-bg);
+  backdrop-filter:blur(16px);
+  padding:1.8rem 1.4rem;
+  transition:background .3s;
+  position:relative;overflow:hidden;
+}
+.svc-item:hover{background:rgba(242,242,255,.07);}
+.svc-code{
+  font-family:'Space Mono',monospace;
+  font-size:.62rem;letter-spacing:.1em;
+  color:var(--muted2);display:block;margin-bottom:.9rem;
+}
+.svc-name{
+  font-size:.88rem;font-weight:600;
+  color:var(--fg);margin-bottom:.45rem;
+}
+.svc-desc{font-size:.75rem;color:var(--muted);line-height:1.75;}
+
+/* ═══════════════════════════════════════
+   ABOUT SECTION
+═══════════════════════════════════════ */
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:4rem;align-items:start;margin-top:3rem;
+}
+.about-p{
+  font-size:.9rem;color:var(--muted);
+  line-height:1.9;margin-bottom:1.3rem;
+}
+.about-p strong{color:var(--fg);font-weight:500;}
+.skills-table{
+  background:var(--glass-bg);
+  backdrop-filter:blur(18px);
+  border:1px solid var(--glass-border);
+  border-radius:14px;overflow:hidden;
+}
+.sk-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:1rem 1.4rem;border-bottom:1px solid var(--border);
+  transition:background .3s;
+}
+.sk-row:last-child{border-bottom:none;}
+.sk-row:hover{background:rgba(242,242,255,.06);}
+.sk-lbl{font-size:.82rem;color:var(--muted);}
+.sk-val{
+  font-family:'Space Mono',monospace;
+  font-size:.72rem;color:var(--fg);letter-spacing:.04em;
+  text-align:left;
+}
+
+/* ═══════════════════════════════════════
+   CTA
+═══════════════════════════════════════ */
+.cta-sec{
+  padding:8rem 2.5rem;
+  position:relative;overflow:hidden;
+}
+.cta-title{
+  font-size:clamp(2.5rem,9vw,8rem);
+  font-weight:800;line-height:.95;
+  letter-spacing:-.03em;
+  margin-bottom:2.5rem;
+  position:relative;z-index:2;
+}
+.cta-title em{
+  display:block;font-style:normal;
+  font-family:'Space Mono',monospace;
+  font-size:.2em;font-weight:400;
+  color:var(--muted2);letter-spacing:.12em;
+  margin-bottom:.5rem;
+}
+.cta-info{
+  font-family:'Space Mono',monospace;
+  font-size:.72rem;letter-spacing:.08em;
+  color:var(--muted);line-height:2.2;
+  margin-bottom:2.5rem;
+}
+.cta-bg{
+  position:absolute;bottom:-4rem;left:0;right:0;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(8rem,25vw,20rem);
+  font-weight:700;color:var(--num-ghost);
+  line-height:1;pointer-events:none;
+  text-align:center;letter-spacing:-.05em;
+  transition:color .55s;
+  user-select:none;
+}
+
+/* ═══════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════ */
+footer{
+  border-top:1px solid var(--border);
+  padding:1.8rem 2.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:10;
+  background:var(--nav-bg);backdrop-filter:blur(20px);
+}
+.footer-logo{
+  font-family:'Space Mono',monospace;
+  font-size:.9rem;font-weight:700;
+  letter-spacing:.3em;color:var(--fg);
+}
+.footer-copy{
+  font-family:'Space Mono',monospace;
+  font-size:.58rem;color:var(--muted2);letter-spacing:.08em;
+}
+
+/* ═══════════════════════════════════════
+   ANIMATIONS
+═══════════════════════════════════════ */
+@keyframes fadeUp{
+  from{opacity:0;transform:translateY(18px);}
+  to{opacity:1;transform:none;}
+}
+
+/* ═══════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════ */
+@media(max-width:900px){
+  .plans-grid{grid-template-columns:1fr;}
+  .svc-grid{grid-template-columns:repeat(2,1fr);}
+  .about-grid{grid-template-columns:1fr;gap:2.5rem;}
+  .diag-grid{grid-template-columns:1fr;}
+}
+@media(max-width:600px){
+  nav{padding:.9rem 1.4rem;}
+  .sec{padding:3.5rem 1.4rem;}
+  .sec-divider{margin:0 1.4rem;}
+  .hero{padding:7rem 1.4rem 3rem;}
+  .hero-metrics{gap:1.8rem;}
+  .flow-row{flex-direction:column;}
+  .flow-arrow{transform:rotate(90deg);}
+  .svc-grid{grid-template-columns:1fr;}
+  .timeline{padding-right:1.5rem;}
+  .tl-item{grid-template-columns:4rem 1fr;}
+  footer{flex-direction:column;gap:.8rem;text-align:center;}
+  .cta-sec{padding:5rem 1.4rem;}
+  .nav-tag{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- GALAXY CANVAS -->
+<canvas id="galaxy"></canvas>
+
+<!-- GRID OVERLAY -->
+<div class="grid-overlay"></div>
+
+<!-- CURSOR GLOW -->
+<div class="cursor-glow" id="glow"></div>
+
+<!-- ════════════════════════════════════
+     NAV
+════════════════════════════════════ -->
+<nav class="site" id="nav">
+  <span class="nav-logo">MONO</span>
+  <div class="nav-right">
+    <span class="nav-tag">Content Proposal · 2025</span>
+    <button class="toggle-btn" id="themeToggle" aria-label="تغییر تم">
+      <div class="toggle-thumb" id="toggleThumb">☽</div>
+    </button>
+  </div>
+</nav>
+
+<!-- ════════════════════════════════════
+     HERO
+════════════════════════════════════ -->
+<div class="hero site">
+  <div class="scan-line"></div>
+  <div class="cross-mark" style="top:90px;right:50px"></div>
+  <div class="cross-mark" style="top:90px;left:50px"></div>
+  <div class="cross-mark" style="bottom:130px;right:100px"></div>
+
+  <p class="hero-eyebrow">// پروپوزال همکاری استراتژیک محتوا</p>
+
+  <h1 class="hero-title">
+    <span class="en">CONTENT STRATEGY · MONO</span>
+    وقتی ویو هات<br>داستان می‌گن.
+  </h1>
+
+  <p class="hero-sub">
+    پیج شما یه بار به یه میلیون ویو رسیده. این یه تصادف نبوده — یه فرمول بوده. ما اون فرمول رو کشف، بهینه، و تکرار می‌کنیم.
+  </p>
+
+  <div class="hero-metrics">
+    <div class="m-item">
+      <span class="m-num">۲۶K</span>
+      <span class="m-desc">فالوور فعلی</span>
+    </div>
+    <div class="m-item">
+      <span class="m-num">۱M+</span>
+      <span class="m-desc">اوج ویو — ثابت شده</span>
+    </div>
+    <div class="m-item">
+      <span class="m-num">۱۲۶</span>
+      <span class="m-desc">پست منتشرشده</span>
+    </div>
+    <div class="m-item">
+      <span class="m-num">~۵K</span>
+      <span class="m-desc">میانگین ویو الان</span>
+    </div>
+    <div class="m-item">
+      <span class="m-num">۹۵٪</span>
+      <span class="m-desc">افت از اوج</span>
+    </div>
+  </div>
+
+  <div class="bg-ghost">01</div>
+</div>
+
+<!-- ════════════════════════════════════
+     SEC 01 · DIAGNOSIS
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;right:60px"></div></div>
+<section class="sec site">
+  <p class="eyebrow">تشخیص مشکل // ۰۱</p>
+  <h2 class="sec-title reveal">پیجی که یه بار میلیون ویو گرفت،<br>الان چرا ۵ هزار داره؟</h2>
+  <p class="sec-lead reveal">
+    جواب این سوال ساده نیست. اینجا با یه مشکل چندلایه روبرو هستیم — و هر لایه‌ش یه بخشی از ماجرا رو توضیح میده.
+  </p>
+
+  <!-- VIEW FLOW -->
+  <div class="reveal" style="margin-bottom:3.5rem;">
+    <p style="font-family:'Space Mono',monospace;font-size:.58rem;letter-spacing:.18em;color:var(--muted2);text-transform:uppercase;margin-bottom:1.2rem;">// مسیر ویو از ابتدا تا امروز</p>
+    <div class="flow-row">
+      <div class="flow-node low">
+        <span class="fn-val">۶K</span>
+        <span class="fn-lbl">ویدیو لباس<br>+ موزیک<br>فاز اول</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node peak">
+        <span class="fn-val">۱M</span>
+        <span class="fn-lbl">کاراکتر حرف زد<br>قلاب قوی<br>ریتم سریع</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <span class="fn-val">۲۵۹K</span>
+        <span class="fn-lbl">ادامه فرمول<br>موفق</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">
+        <span class="fn-val">۱۷۵K</span>
+        <span class="fn-lbl">فرمول هنوز<br>پابرجاست</span>
+      </div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node low">
+        <span class="fn-val">~۵K</span>
+        <span class="fn-lbl">ترک فرمول<br>قطعی اینترنت<br>کیفیت افتاد</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIAG CARDS -->
+  <div class="diag-grid reveal">
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۱</span>
+      <div class="dc-title">فرمول جواب داد — ولی تکرار نشد</div>
+      <div class="dc-body">
+        مهم‌ترین چیزیه که داده‌ها نشون می‌دن. وقتی کاراکتر جلوی دوربین اومد و مستقیم با مخاطب حرف زد، ویو از ۳ تا ۶ هزار پرید به ۱۷۵ هزار، ۲۵۹ هزار، و دوتا ویدیو به یه میلیون رسیدن. این تصادف نبود — این یه <strong>فرمول قابل تکرار</strong> بود. مشکل اینجاست که بعد از این موفقیت، پیج دوباره به حالت اول برگشت. الگوریتم حافظه‌ای برای «قبلاً خوب بودی» نداره.
+      </div>
+    </div>
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۲</span>
+      <div class="dc-title">قلاب — سه ثانیه‌ای که همه چیز رو تعیین می‌کنه</div>
+      <div class="dc-body">
+        ویدیوهای میلیونی یه چیز مشترک داشتن: <strong>یه شروع سریع و یه دلیل قوی برای موندن</strong>. اگه توی ۳ ثانیه اول یه قلاب قوی نباشه، مخاطب scroll می‌کنه. ویدیوهایی که الان ۵ هزار ویو دارن؟ احتمالاً با یه صحنه بی‌مقدمه شروع می‌کنن. این مشکل رو نمیشه با ادیت زیبا جبران کرد — باید توی <strong>سناریو</strong> حل بشه.
+      </div>
+    </div>
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۳</span>
+      <div class="dc-title">۸۰ روز قطعی اینترنت — یه ضربه واقعی</div>
+      <div class="dc-body">
+        بخشی از افت ویو به یه عامل خارجی برمی‌گرده که هیچ‌کسی کنترلش نداشت: <strong>قطعی ۸۰ روزه اینترنت در ایران</strong>. پیج‌هایی که قبل از قطعی momentum قوی داشتن، راحت‌تر recover کردن. اما نکته اینجاست که قطعی اینترنت یه عامل تشدیدکننده بود — نه دلیل اصلی. پیج‌هایی که فرمول محکم داشتن بعد از بازگشت اینترنت سریع جهش کردن.
+      </div>
+    </div>
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۴</span>
+      <div class="dc-title">کیفیت پایین — مشکل فنی با اثر روانشناختی</div>
+      <div class="dc-body">
+        کیفیت پایین تصویر و صدا فقط «قشنگ نبودن» نیست. وقتی یه برند لباس محصول می‌فروشه ولی ویدیوش با نور ضعیف و صدای خش‌دار ضبط شده، یه پیام ناخودآگاه می‌فرسته: <strong>«این برند به خودش اهمیت نمی‌ده.»</strong> مخاطب این رو حس می‌کنه. ادیت حرفه‌ای نه فقط ویدیو رو قشنگ‌تر می‌کنه — بلکه سیگنال اعتماد می‌فرسته.
+      </div>
+    </div>
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۵</span>
+      <div class="dc-title">هویت بصری نامنسجم — پیج بدون شخصیت</div>
+      <div class="dc-body">
+        یه پیج قوی باید وقتی آدم فید رو اسکرول می‌کنه، <strong>بدون دیدن نام برند</strong> بفهمه این پست از کیه. هویت بصری فقط لوگو نیست — رنگ‌بندی پست‌ها، فونت کاورها، ترکیب‌بندی، سبک ادیت. وقتی اینا با هم هماهنگ نباشن، پیج «پر از محتوا» به نظر می‌رسه ولی «برند شناخته‌شده» نمیشه.
+      </div>
+    </div>
+    <div class="diag-card">
+      <span class="dc-num">// تشخیص ۰۶</span>
+      <div class="dc-title">ریتم محتوایی بدون استراتژی</div>
+      <div class="dc-body">
+        الگوریتم اینستاگرام به <strong>ثبات و نرخ تعامل</strong> حساسه. پیجی که یه ویدیو با ۱M ویو داره و بعد چند ویدیوی ضعیف پشت سرش، از نظر الگوریتم سیگنال‌های متناقض می‌فرسته. نتیجه؟ reach پایین‌تر — حتی برای پست‌هایی که خودشون بد نیستن. یه تقویم محتوایی منسجم این مشکل رو حل می‌کنه.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     SEC 02 · TIMELINE
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;left:80px"></div></div>
+<section class="sec site">
+  <p class="eyebrow">تاریخچه پیج // ۰۲</p>
+  <h2 class="sec-title reveal">داستان پیج<br>از زبان داده‌ها</h2>
+
+  <div class="timeline">
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <span class="tl-date">فاز اول</span>
+      <div class="tl-content">
+        <div class="tl-title">ویدیوهای نمایش لباس — ۳ تا ۶ هزار ویو</div>
+        <div class="tl-body">پیج با فرمت ساده شروع کرد: دوربین روی لباس، یه موزیک ترند روش. این فرمت خیلی رایجه و توی فضای اشباع‌شده اینستاگرام زیاد دیده نمی‌شه. ویوها در محدوده پیج‌های معمولی بود — نه بد، نه متمایز.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <span class="tl-date">نقطه عطف</span>
+      <div class="tl-content">
+        <div class="tl-title">کاراکتر جلوی دوربین — انفجار ویو</div>
+        <div class="tl-body">لحظه‌ای که همه چیز تغییر کرد. کاراکتر مستقیم با مخاطب حرف زد. ویدیوها ۱۷۵ هزار، ۲۵۹ هزار، ۳۷ هزار و ۱۰ تا ۳۰ هزار ویو گرفتن. دوتا به یه میلیون رسیدن. این یه چیز اثبات‌شده داشت: authenticity + قلاب + ریتم سریع = reach ارگانیک بالا.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <span class="tl-date">چرخش اشتباه</span>
+      <div class="tl-content">
+        <div class="tl-title">ترک فرمول موفق — شروع نزول</div>
+        <div class="tl-body">بعد از موفقیت‌های بزرگ، پیج به جای بهینه‌سازی فرمول، از اون فاصله گرفت. قلاب‌ها ضعیف‌تر شدن، ریتم کند شد، کیفیت موند. الگوریتم به تدریج reach رو کاهش داد — چون نرخ تعامل افتاد.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot"></div>
+      <span class="tl-date">ضربه خارجی</span>
+      <div class="tl-content">
+        <div class="tl-title">قطعی ۸۰ روزه اینترنت</div>
+        <div class="tl-body">یه ضربه مضاعف بود. پیج‌هایی که قبل از قطعی momentum قوی داشتن، سریع‌تر برگشتن. پیجی که دچار افت شده بود، بدون فرمول قوی ماند و نتونست دوباره ارتباطش رو با مخاطب بازسازی کنه.</div>
+      </div>
+    </div>
+    <div class="tl-item">
+      <div class="tl-dot" style="background:var(--fg)"></div>
+      <span class="tl-date">امروز</span>
+      <div class="tl-content">
+        <div class="tl-title">میانگین ۵ هزار ویو — ظرفیت دست‌نخورده</div>
+        <div class="tl-body">۲۶ هزار فالوور یعنی مخاطب وجود داره. ۱۲۶ پست یعنی برند سابقه داره. اما بدون فرمول درست، این ظرفیت به ویو تبدیل نمی‌شه. دقیقاً اینجاست که کار ما شروع می‌شه.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     SEC 03 · PLANS
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;right:40px"></div></div>
+<section class="sec site">
+  <p class="eyebrow">پلن‌های همکاری // ۰۳</p>
+  <div class="plans-section-title-wrap">
+    <h2 class="sec-title reveal">سه راه.<br>یه هدف.</h2>
+    <p class="sec-lead reveal">هر پلن برای یه نیاز خاص طراحی شده. اگه مطمئن نیستی از کجا شروع کنی، پلن ترکیبی رو نگاه کن.</p>
+  </div>
+
+  <div class="plans-grid reveal">
+
+    <!-- PLAN 1 -->
+    <div class="plan-card featured">
+      <div class="plan-rec-badge">RECOMMENDED</div>
+      <div class="plan-num">01</div>
+      <div class="plan-name">محتوای AI محور</div>
+      <div class="plan-sub">با یه عکس از لباس، یه ویدیو سینماتیک کامل ساخته می‌شه. مدل‌های فرضی با هوش مصنوعی، سکانس‌های جذاب، موزیک هماهنگ — بدون نیاز به فیلمبرداری.</div>
+      <ul class="plan-list">
+        <li>تولید ویدیو با Runway Gen-4 / Kling / Sora بر اساس عکس محصول</li>
+        <li>کارگردانی کامل: قاب‌بندی، موشن کاراکتر، حرکت دوربین</li>
+        <li>ادیت حرفه‌ای با ریتم تند و قلاب در ۳ ثانیه اول</li>
+        <li>سناریونویسی اختصاصی بر اساس ترندهای فعال جهانی</li>
+        <li>طراحی کاور پست با هویت بصری یکپارچه</li>
+        <li>بهبود کیفیت صدا با AI</li>
+      </ul>
+      <div class="plan-price">قیمت: <strong>توافقی — بر اساس تعداد ویدیو در ماه</strong></div>
+    </div>
+
+    <!-- PLAN 2 -->
+    <div class="plan-card">
+      <div class="plan-num">02</div>
+      <div class="plan-name">موبایل گرافی حرفه‌ای</div>
+      <div class="plan-sub">فیلمبرداری با موبایل — مثل الان — ولی با یه تفاوت اساسی: همه چیز از سناریو تا ادیت توسط متخصص انجام می‌شه.</div>
+      <ul class="plan-list">
+        <li>سناریونویسی کامل پیش از فیلمبرداری — قلاب، میانه، CTA</li>
+        <li>راهنمایی فنی فیلمبرداری با موبایل و مونوپاد</li>
+        <li>ادیت Premiere + جلوه‌های After Effects</li>
+        <li>بهبود کیفیت صدا با هوش مصنوعی</li>
+        <li>طراحی کاور اختصاصی</li>
+        <li>تقویم محتوایی ماهانه</li>
+      </ul>
+      <div class="plan-price">قیمت: <strong>توافقی — بسته به تعداد و حجم تولید</strong></div>
+    </div>
+
+    <!-- PLAN 4 (COMBO) -->
+    <div class="plan-card">
+      <div class="plan-num">04</div>
+      <div class="plan-name">پلن ترکیبی</div>
+      <div class="plan-sub">بهترین نتیجه ممکن. بخشی از محتوا AI محور، بخشی موبایل گرافی — هر کدام برای نوع خودشون از پست.</div>
+      <ul class="plan-list">
+        <li>استراتژی محتوا: تعریف نسبت بهینه پست‌های AI و موبایل</li>
+        <li>تقویم محتوایی کامل ماهانه</li>
+        <li>تمام خدمات پلن ۱ و ۲</li>
+        <li>آنالیز ماهانه — engagement, reach, saves</li>
+        <li>بهینه‌سازی استراتژی بر اساس داده‌های واقعی</li>
+        <li>مشاوره مداوم هویت بصری پیج</li>
+      </ul>
+      <div class="plan-price">قیمت: <strong>پکیج ماهانه — توافقی</strong></div>
+    </div>
+
+  </div>
+
+  <!-- PLAN 3 NOTE -->
+  <div class="plan-note reveal" style="margin-top:1rem;">
+    <span class="plan-note-label">// پلن ۰۳<br>دوربین حرفه‌ای</span>
+    <p class="plan-note-body">برای این مرحله پیشنهاد نمی‌شه. هزینه تجهیزات بالا، حجم فایل سنگین برای ادیت، و نبود مزیت واقعی برای محتوایی که روی موبایل دیده می‌شه — توجیه اقتصادی ندارد. در مراحل بعدی رشد برند قابل بررسیه.</p>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     SEC 04 · SERVICES
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;left:50px"></div></div>
+<section class="sec site">
+  <p class="eyebrow">خدمات مشترک // ۰۴</p>
+  <h2 class="sec-title reveal">در هر پلن،<br>این‌ها پایه‌اند.</h2>
+
+  <div class="svc-grid reveal">
+    <div class="svc-item">
+      <span class="svc-code">[ SC ]</span>
+      <div class="svc-name">سناریونویسی و قلاب‌سازی</div>
+      <div class="svc-desc">سناریو بر اساس روانشناسی توقف مخاطب نوشته می‌شه. هر ویدیو یه قلاب داره که توی ۳ ثانیه اول می‌زنه.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ VI ]</span>
+      <div class="svc-name">هویت بصری پیج</div>
+      <div class="svc-desc">ریدیزاین کاورپست‌ها و یه زبان بصری یکپارچه که پیج رو از دور قابل‌شناسایی می‌کنه.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ ED ]</span>
+      <div class="svc-name">ادیت حرفه‌ای</div>
+      <div class="svc-desc">Premiere + After Effects با ریتم سریع و کات‌های هوشمند — نه فقط زیبا، بلکه engagement محور.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ AI ]</span>
+      <div class="svc-name">بهبود صدا با AI</div>
+      <div class="svc-desc">حذف نویز، شفافیت صدا، و EQ حرفه‌ای. صدای پاک یه ارتقای برند مهمه که اغلب نادیده گرفته می‌شه.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ ST ]</span>
+      <div class="svc-name">استراتژی محتوا</div>
+      <div class="svc-desc">ترکیب درستی از پست‌های آموزشی، معرفی محصول، و محتوای شخصیت‌محور — بر اساس رفتار مخاطب ایرانی.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ AN ]</span>
+      <div class="svc-name">آنالیز و گزارش</div>
+      <div class="svc-desc">گزارش ماهانه: reach، saves، engagement rate. استراتژی بر اساس داده‌های واقعی تنظیم می‌شه.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ CA ]</span>
+      <div class="svc-name">تقویم محتوایی</div>
+      <div class="svc-desc">برنامه ماهانه پست‌ها با موضوع، فرمت، هشتگ و زمان بهینه انتشار. consistency که الگوریتم دوستشه.</div>
+    </div>
+    <div class="svc-item">
+      <span class="svc-code">[ TR ]</span>
+      <div class="svc-name">ترند ریسرچ</div>
+      <div class="svc-desc">رصد هفتگی ترندهای جهانی فشن و محتوا — قبل از اینکه به ایران برسن، ازشون استفاده می‌کنیم.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     SEC 05 · ABOUT
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;right:70px"></div></div>
+<section class="sec site">
+  <p class="eyebrow">تخصص‌ها // ۰۵</p>
+  <h2 class="sec-title reveal">چرا من؟</h2>
+
+  <div class="about-grid">
+    <div class="reveal-r">
+      <p class="about-p">کارم در چهار حوزه تقاطع پیدا می‌کنه: <strong>ادیت و پست‌پروداکشن</strong>، <strong>سناریونویسی و استراتژی محتوا</strong>، <strong>مدیریت پیج</strong>، و <strong>موشن گرافیک</strong>.</p>
+      <p class="about-p">این ترکیب یعنی من نه فقط یه ویدیو می‌سازم — از ایده‌پردازی تا لحظه انتشار، هر مرحله‌ای که روی بازدید اثر می‌ذاره رو بهینه می‌کنم.</p>
+      <p class="about-p">با ابزارهای نسل جدید AI (<strong>Runway Gen-4، Kling، Pika، Sora</strong>) کار می‌کنم — ابزارهایی که یه عکس از محصول رو به یه ویدیو سینماتیک تبدیل می‌کنن. این یه مزیت رقابتیه که اکثر تولیدکننده‌های محتوا هنوز ازش استفاده نمی‌کنن.</p>
+    </div>
+    <div class="skills-table reveal">
+      <div class="sk-row">
+        <span class="sk-lbl">ادیت ویدیو</span>
+        <span class="sk-val">Premiere + After Effects</span>
+      </div>
+      <div class="sk-row">
+        <span class="sk-lbl">AI Video</span>
+        <span class="sk-val">Runway · Kling · Sora · Pika</span>
+      </div>
+      <div class="sk-row">
+        <span class="sk-lbl">سناریونویسی</span>
+        <span class="sk-val">Hook + Story + CTA</span>
+      </div>
+      <div class="sk-row">
+        <span class="sk-lbl">موشن گرافیک</span>
+        <span class="sk-val">After Effects</span>
+      </div>
+      <div class="sk-row">
+        <span class="sk-lbl">مدیریت پیج</span>
+        <span class="sk-val">استراتژی + تقویم + آنالیز</span>
+      </div>
+      <div class="sk-row">
+        <span class="sk-lbl">بهبود صدا</span>
+        <span class="sk-val">AI Audio Enhancement</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════
+     CTA
+════════════════════════════════════ -->
+<div class="sec-divider"><div class="cross-mark" style="top:-7px;left:100px"></div></div>
+<section class="cta-sec site">
+  <h2 class="cta-title reveal">
+    <em>// شروع همکاری</em>
+    بزن<br>بریم.
+  </h2>
+  <div class="cta-info reveal">
+    یه پیام بده — جلسه اول رایگانه.<br>
+    با هم پلن مناسب رو تعریف می‌کنیم.
+  </div>
+  <div class="cta-bg">MONO</div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site">
+  <span class="footer-logo">MONO</span>
+  <span class="footer-copy">CONTENT · STRATEGY · IDENTITY — 2025</span>
+</footer>
+
+<script>
+/* ────────────────────────────────────
+   GALAXY CANVAS
+──────────────────────────────────── */
+(function(){
+  const canvas = document.getElementById('galaxy');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars=[], comets=[], planets=[];
+  let isLight = false;
+
+  function resize(){
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function randRange(a,b){ return a + Math.random()*(b-a); }
+
+  function initStars(){
+    stars = [];
+    const count = Math.floor(W*H/2200);
+    for(let i=0;i<count;i++){
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        r: randRange(0.3,1.6),
+        alpha: randRange(0.2,0.9),
+        speed: randRange(0.0002,0.0008),
+        phase: Math.random()*Math.PI*2,
+        twinkleSpeed: randRange(0.003,0.012)
+      });
+    }
+  }
+
+  function initComets(){
+    comets = [];
+    for(let i=0;i<4;i++) spawnComet(i*80);
+  }
+
+  function spawnComet(delay=0){
+    const angle = randRange(-30,-10) * Math.PI/180;
+    comets.push({
+      x: randRange(-200, W+200),
+      y: randRange(-100, H*0.5),
+      len: randRange(80,200),
+      speed: randRange(4,9),
+      alpha: 0,
+      fadeIn: true,
+      life: 0,
+      maxLife: randRange(60,140),
+      angle: angle,
+      vx: Math.cos(angle) * randRange(4,9),
+      vy: Math.sin(angle) * randRange(4,9) + randRange(1,3),
+      delay: delay,
+      timer: 0
+    });
+  }
+
+  function initPlanets(){
+    planets = [
+      { x:W*0.82, y:H*0.18, r:22, alpha:.22, speed:0.00015, phase:0 },
+      { x:W*0.12, y:H*0.72, r:12, alpha:.15, speed:0.0002, phase:1.5 },
+      { x:W*0.65, y:H*0.88, r:8, alpha:.13, speed:0.0003, phase:3 }
+    ];
+  }
+
+  let t = 0;
+  function draw(){
+    t++;
+    ctx.clearRect(0,0,W,H);
+
+    const starCol = isLight ? '0,0,0' : '255,255,255';
+    const planetCol = isLight ? '0,0,0' : '200,200,255';
+
+    // Draw stars
+    for(const s of stars){
+      const tw = Math.sin(t*s.twinkleSpeed + s.phase);
+      const a = s.alpha * (0.65 + 0.35*tw);
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${starCol},${a})`;
+      ctx.fill();
+    }
+
+    // Draw planets (soft blurred circles)
+    for(const p of planets){
+      const tw = Math.sin(t*p.speed + p.phase)*0.15;
+      const grad = ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r*2.5);
+      grad.addColorStop(0,`rgba(${planetCol},${(p.alpha+tw).toFixed(2)})`);
+      grad.addColorStop(0.5,`rgba(${planetCol},${((p.alpha+tw)*0.4).toFixed(2)})`);
+      grad.addColorStop(1,`rgba(${planetCol},0)`);
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r*2.5,0,Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+      // planet ring
+      ctx.save();
+      ctx.translate(p.x,p.y);
+      ctx.rotate(-0.3);
+      ctx.scale(1,0.3);
+      ctx.beginPath();
+      ctx.arc(0,0,p.r*1.9,0,Math.PI*2);
+      ctx.strokeStyle=`rgba(${planetCol},${(p.alpha*0.5).toFixed(2)})`;
+      ctx.lineWidth=1.5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw comets
+    for(let i=comets.length-1;i>=0;i--){
+      const c = comets[i];
+      c.timer++;
+      if(c.timer < c.delay) continue;
+
+      c.x += c.vx;
+      c.y += c.vy;
+      c.life++;
+
+      if(c.life < 20) c.alpha = c.life/20;
+      else if(c.life > c.maxLife-20) c.alpha = (c.maxLife-c.life)/20;
+      else c.alpha = 1;
+
+      if(c.alpha < 0) c.alpha = 0;
+
+      // tail
+      const tailX = c.x - Math.cos(c.angle)*c.len;
+      const tailY = c.y - Math.sin(c.angle)*c.len;
+      const grad = ctx.createLinearGradient(c.x,c.y,tailX,tailY);
+      grad.addColorStop(0,`rgba(${starCol},${(c.alpha*0.9).toFixed(2)})`);
+      grad.addColorStop(0.3,`rgba(${starCol},${(c.alpha*0.35).toFixed(2)})`);
+      grad.addColorStop(1,`rgba(${starCol},0)`);
+      ctx.beginPath();
+      ctx.moveTo(c.x,c.y);
+      ctx.lineTo(tailX,tailY);
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // head
+      ctx.beginPath();
+      ctx.arc(c.x,c.y,1.8,0,Math.PI*2);
+      ctx.fillStyle=`rgba(${starCol},${c.alpha})`;
+      ctx.fill();
+
+      if(c.life >= c.maxLife || c.x<-300||c.x>W+300||c.y>H+300){
+        comets.splice(i,1);
+        setTimeout(()=>spawnComet(), randRange(2000,7000));
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize',()=>{ resize(); initStars(); initPlanets(); });
+  resize(); initStars(); initComets(); initPlanets();
+  draw();
+
+  // expose toggle
+  window.setGalaxyLight = function(light){ isLight = light; };
+})();
+
+/* ────────────────────────────────────
+   THEME TOGGLE
+──────────────────────────────────── */
+const toggle = document.getElementById('themeToggle');
+const thumb  = document.getElementById('toggleThumb');
+const htmlEl = document.documentElement;
+let isLight  = false;
+
+toggle.addEventListener('click', ()=>{
+  isLight = !isLight;
+  htmlEl.classList.toggle('light', isLight);
+  thumb.textContent = isLight ? '☀' : '☽';
+  if(window.setGalaxyLight) window.setGalaxyLight(isLight);
+});
+
+/* ────────────────────────────────────
+   CURSOR GLOW
+──────────────────────────────────── */
+const glow = document.getElementById('glow');
+document.addEventListener('mousemove', e=>{
+  glow.style.left = e.clientX+'px';
+  glow.style.top  = e.clientY+'px';
+});
+
+/* ────────────────────────────────────
+   SCROLL REVEAL
+──────────────────────────────────── */
+const revealEls = document.querySelectorAll('.reveal,.reveal-r,.tl-item');
+const obs = new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const delay = parseFloat(en.target.dataset.delay||0);
+      setTimeout(()=> en.target.classList.add('in'), delay*80);
+      obs.unobserve(en.target);
+    }
+  });
+},{threshold:0.1});
+revealEls.forEach((el,i)=>{ el.dataset.delay=i%5; obs.observe(el); });
+
+/* ────────────────────────────────────
+   NAV HIDE ON SCROLL DOWN
+──────────────────────────────────── */
+let lastY = 0;
+const navEl = document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  const y = window.scrollY;
+  navEl.style.transform = (y>lastY && y>80) ? 'translateY(-100%)' : 'translateY(0)';
+  lastY = y;
+},{passive:true});
+</script>
+</body>
+</html>
